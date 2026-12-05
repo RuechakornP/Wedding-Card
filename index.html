@@ -35,6 +35,10 @@
                             light: '#F5EFE6',
                             accent: '#D4AF37',
                             muted: '#B89F8D',
+                        },
+                        sage: {
+                            400: '#9BA88D',
+                            500: '#7D8C6E',
                         }
                     },
                     fontFamily: {
@@ -55,10 +59,14 @@
             margin: 0;
         }
 
-        /* Subtle Paper Texture */
+        /* Subtle Linen & Paper Texture */
         .paper-texture {
-            background-image: radial-gradient(rgba(62, 39, 35, 0.04) 1px, transparent 0);
+            background-color: #FAF6F0;
+            background-image: 
+                radial-gradient(rgba(62, 39, 35, 0.045) 1px, transparent 0),
+                radial-gradient(rgba(184, 159, 141, 0.05) 1px, transparent 0);
             background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
         }
 
         /* =========================================================
@@ -106,12 +114,10 @@
             transform: translateY(-5px);
         }
 
-        /* Ensure inner elements never block click events */
         .envelope-box * {
             pointer-events: none;
         }
 
-        /* Back Base of Envelope */
         .env-back {
             position: absolute;
             inset: 0;
@@ -120,7 +126,6 @@
             z-index: 1;
         }
 
-        /* Inner Invitation Card that slides up */
         .env-card {
             position: absolute;
             left: 16px;
@@ -141,7 +146,6 @@
             transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
         }
 
-        /* Front Pocket Layer */
         .env-pocket {
             position: absolute;
             inset: 0;
@@ -151,7 +155,6 @@
             z-index: 3;
         }
 
-        /* Subtle Pocket Fold Highlight */
         .env-pocket-bottom {
             position: absolute;
             inset: 0;
@@ -161,7 +164,6 @@
             z-index: 4;
         }
 
-        /* Top Triangular Flap */
         .env-flap {
             position: absolute;
             inset: 0;
@@ -174,7 +176,6 @@
             filter: drop-shadow(0 4px 6px rgba(62, 39, 35, 0.12));
         }
 
-        /* Wax Seal (76px Circle) */
         .wax-seal-btn {
             position: absolute;
             top: 56%;
@@ -197,7 +198,6 @@
             transform: translate(-50%, -50%) scale(1.07);
         }
 
-        /* Open Animation States */
         .envelope-box.is-open .wax-seal-btn {
             opacity: 0;
             transform: translate(-50%, -50%) scale(0.75);
@@ -221,6 +221,103 @@
             animation: pulseRing 2.6s infinite;
         }
 
+        /* =========================================================
+           2. BOTANICAL FLORAL ANIMATIONS & FALLING PETALS SHOWER
+           ========================================================= */
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(2.5deg) translateY(-3px); }
+        }
+
+        @keyframes gentleSwayReverse {
+            0%, 100% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(-2.5deg) translateY(-3px); }
+        }
+
+        @keyframes floatPetal {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(4deg); }
+        }
+
+        .botanical-sway {
+            animation: gentleSway 7s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .botanical-sway-rev {
+            animation: gentleSwayReverse 8s ease-in-out infinite;
+            transform-origin: bottom center;
+        }
+
+        .botanical-float {
+            animation: floatPetal 6s ease-in-out infinite;
+        }
+
+        .floral-bloom {
+            opacity: 0;
+            transform: scale(0.88);
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .ecard-revealed .floral-bloom {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Falling Floral Shower Container & Keyframes */
+        #petal-shower-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .falling-floral-item {
+            position: absolute;
+            top: -50px;
+            pointer-events: none;
+            will-change: transform, opacity;
+            animation-name: floralFallDown;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        .falling-floral-inner {
+            will-change: transform;
+            animation-name: floralSwaySpin;
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+            animation-direction: alternate;
+        }
+
+        @keyframes floralFallDown {
+            0% {
+                transform: translateY(0vh);
+                opacity: 0;
+            }
+            12% {
+                opacity: 0.92;
+            }
+            82% {
+                opacity: 0.85;
+            }
+            100% {
+                transform: translateY(112vh);
+                opacity: 0;
+            }
+        }
+
+        @keyframes floralSwaySpin {
+            0% {
+                transform: translateX(calc(var(--sway-amt) * -1)) rotate(calc(var(--rot-start) * 1deg));
+            }
+            100% {
+                transform: translateX(var(--sway-amt)) rotate(calc(var(--rot-end) * 1deg));
+            }
+        }
+
         /* Scroll Reveal */
         .reveal-section {
             opacity: 0;
@@ -236,12 +333,138 @@
 </head>
 <body class="paper-texture antialiased selection:bg-brown-800 selection:text-cream-100">
 
+    <!-- Falling Floral Shower Layer (ไม่บังการคลิกปุ่มใดๆ) -->
+    <div id="petal-shower-container" aria-hidden="true"></div>
+
+    <!-- =====================================================================
+         SHARED SVG BOTANICAL DEFINITIONS (ดอกฝ้าย, ลูกสน, ดอกยิปโซ, ใบไม้สีเขียวหม่น)
+         ===================================================================== -->
+    <svg width="0" height="0" class="hidden" aria-hidden="true">
+        <defs>
+            <!-- Cotton Puff Gradient -->
+            <radialGradient id="cottonPuff" cx="38%" cy="32%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="62%" stop-color="#F7F1E5"/>
+                <stop offset="100%" stop-color="#E4D6C1"/>
+            </radialGradient>
+
+            <!-- Dried Cone / Pinecone Gradient -->
+            <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#A67649"/>
+                <stop offset="50%" stop-color="#855832"/>
+                <stop offset="100%" stop-color="#5C3A1E"/>
+            </linearGradient>
+
+            <!-- Sage Leaf Gradient -->
+            <linearGradient id="sageLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#AAB69B"/>
+                <stop offset="100%" stop-color="#7D8B6F"/>
+            </linearGradient>
+
+            <!-- Reusable Cotton Flower Boll -->
+            <g id="cotton-flower">
+                <path d="M0 10 C-12 18 -24 14 -26 6 C-18 8 -10 6 -4 2 Z" fill="#6E4B32"/>
+                <path d="M0 10 C12 18 24 14 26 6 C18 8 10 6 4 2 Z" fill="#5D3D27"/>
+                <path d="M-2 12 C-8 24 -2 30 0 32 C2 30 8 24 2 12 Z" fill="#4E321F"/>
+                <path d="M-16 -2 C-24 -8 -22 -18 -14 -20 C-14 -12 -10 -6 -4 -2 Z" fill="#7A553A"/>
+                <path d="M16 -2 C24 -8 22 -18 14 -20 C14 -12 10 -6 4 -2 Z" fill="#6B4830"/>
+                <circle cx="0" cy="-12" r="12.5" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="-11.5" cy="-1" r="12" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="11.5" cy="-1" r="12" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <circle cx="0" cy="6" r="11.5" fill="url(#cottonPuff)" stroke="#DFD2BE" stroke-width="0.6"/>
+                <path d="M-4 -3 Q0 1 4 -3 M0 -8 L0 2" stroke="#CBBBA3" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.65"/>
+            </g>
+
+            <!-- Reusable Pinecone / Casuarina Cone -->
+            <g id="pine-cone">
+                <ellipse cx="0" cy="0" rx="8.5" ry="14" fill="url(#coneGrad)"/>
+                <path d="M-6 -8 Q0 -4 6 -8 M-7.5 -3 Q0 2 7.5 -3 M-7.5 3 Q0 8 7.5 3 M-5.5 8.5 Q0 12.5 5.5 8.5" 
+                      stroke="#4A2D16" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+                <path d="M-4 -10.5 Q0 -7.5 4 -10.5 M-5 -5.5 Q0 -2 5 -5.5 M-5 0 Q0 4 5 0 M-4 5.5 Q0 9 4 5.5" 
+                      stroke="#C99B6B" stroke-width="0.8" stroke-linecap="round" fill="none" opacity="0.75"/>
+            </g>
+
+            <!-- Reusable Baby's Breath / Gypsophila Cluster -->
+            <g id="gypsophila-spray">
+                <path d="M0 45 Q-2 22 -14 6 M0 45 Q4 24 16 8 M-4 28 Q-14 22 -22 18 M3 25 Q12 18 20 22 M0 32 L0 2" 
+                      stroke="#8E967E" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+                <g fill="#FFFDF9" stroke="#C8C1B4" stroke-width="0.6">
+                    <circle cx="-14" cy="6" r="3.4"/>
+                    <circle cx="16" cy="8" r="3.2"/>
+                    <circle cx="-22" cy="18" r="3"/>
+                    <circle cx="20" cy="22" r="2.8"/>
+                    <circle cx="0" cy="2" r="3.5"/>
+                    <circle cx="-7" cy="13" r="2.7"/>
+                    <circle cx="8" cy="14" r="2.9"/>
+                    <circle cx="-11" cy="24" r="2.5"/>
+                    <circle cx="11" cy="26" r="2.6"/>
+                    <circle cx="0" cy="18" r="2.8"/>
+                </g>
+                <g fill="#D6C39C">
+                    <circle cx="-14" cy="6" r="1"/>
+                    <circle cx="16" cy="8" r="1"/>
+                    <circle cx="0" cy="2" r="1.1"/>
+                    <circle cx="-22" cy="18" r="0.9"/>
+                    <circle cx="20" cy="22" r="0.9"/>
+                </g>
+            </g>
+
+            <!-- Reusable Wispy Sage Foliage -->
+            <g id="sage-foliage">
+                <path d="M0 55 Q-4 28 6 0" stroke="#8C997E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+                <path d="M-1 42 Q-14 36 -20 28 Q-10 33 -1 39 Z" fill="url(#sageLeaf)"/>
+                <path d="M0 34 Q13 27 19 18 Q10 24 0 31 Z" fill="url(#sageLeaf)"/>
+                <path d="M1 24 Q-11 17 -16 9 Q-8 14 1 21 Z" fill="url(#sageLeaf)"/>
+                <path d="M3 15 Q13 9 17 2 Q10 7 3 13 Z" fill="url(#sageLeaf)"/>
+                <path d="M1 30 Q14 26 15 36" stroke="#8C997E" stroke-width="0.9" fill="none"/>
+                <ellipse cx="15" cy="39" rx="2.3" ry="4" fill="#8C997E"/>
+            </g>
+
+            <!-- Full Main Bouquet Cluster -->
+            <g id="bouquet-main">
+                <use href="#sage-foliage" transform="translate(55, 65) rotate(-28) scale(1.15)"/>
+                <use href="#sage-foliage" transform="translate(75, 70) rotate(24) scale(1.05)"/>
+                <use href="#gypsophila-spray" transform="translate(65, 58) rotate(-18) scale(1.25)"/>
+                <use href="#gypsophila-spray" transform="translate(72, 62) rotate(22) scale(1.15)"/>
+                <use href="#gypsophila-spray" transform="translate(68, 52) rotate(2) scale(1.2)"/>
+                <path d="M68 128 Q64 95 45 65 M68 128 Q70 92 84 62 M68 128 Q68 95 66 50" 
+                      stroke="#7D5A3C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                <use href="#pine-cone" transform="translate(38, 56) rotate(-24) scale(0.95)"/>
+                <use href="#pine-cone" transform="translate(49, 46) rotate(-12) scale(0.85)"/>
+                <use href="#pine-cone" transform="translate(92, 58) rotate(26) scale(0.9)"/>
+                <use href="#cotton-flower" transform="translate(52, 74) rotate(-14) scale(0.95)"/>
+                <use href="#cotton-flower" transform="translate(82, 76) rotate(16) scale(0.92)"/>
+                <use href="#cotton-flower" transform="translate(67, 56) rotate(4) scale(0.82)"/>
+            </g>
+
+            <!-- Medium Accent Cluster -->
+            <g id="bouquet-accent">
+                <use href="#sage-foliage" transform="translate(40, 45) rotate(-20) scale(0.85)"/>
+                <use href="#gypsophila-spray" transform="translate(42, 38) rotate(14) scale(0.95)"/>
+                <path d="M40 85 Q38 62 28 44 M40 85 Q44 62 52 46" stroke="#7D5A3C" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <use href="#pine-cone" transform="translate(26, 40) rotate(-22) scale(0.78)"/>
+                <use href="#cotton-flower" transform="translate(48, 48) rotate(14) scale(0.78)"/>
+            </g>
+
+            <!-- Floating Single Cotton Boll -->
+            <g id="single-cotton-accent">
+                <path d="M0 10 Q4 22 10 30" stroke="#7D5A3C" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+                <use href="#cotton-flower" transform="scale(0.62)"/>
+            </g>
+        </defs>
+    </svg>
+
     <!-- =====================================================================
          1. ENVELOPE OPENING OVERLAY (Fixed Fullscreen Center)
          ===================================================================== -->
     <div id="envelope-overlay">
+        <!-- Subtle Floral Decoration on Envelope Screen -->
+        <svg class="w-24 h-24 mb-2 opacity-80 botanical-sway" viewBox="0 0 135 135" fill="none">
+            <use href="#bouquet-main"/>
+        </svg>
+
         <!-- Header Text above Envelope -->
-        <div class="mb-7 text-center">
+        <div class="mb-6 text-center">
             <p class="font-serifEn text-xs uppercase tracking-[0.35em] text-brown-600 mb-1.5">Wedding Invitation</p>
             <h2 class="font-serifEn text-2xl sm:text-3xl text-brown-900 italic">Boom &amp; Proud</h2>
         </div>
@@ -278,13 +501,10 @@
                 <!-- 6. Wax Seal with Crisp BP Monogram -->
                 <div class="wax-seal-btn wax-seal-pulse">
                     <svg viewBox="0 0 120 130" class="w-10 h-11 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Letter B (Upper-Left with sweeping bottom flourish) -->
                         <path d="M40 20 V74" stroke="#FAF6F0" stroke-width="4.2" stroke-linecap="round"/>
                         <path d="M35 20 H54 C64 20 69 25 69 32.5 C69 39.5 64 44.5 55 46 C66 47.5 72 53.5 72 62 C72 72 62 79 47 79 C36 79 27 75 21 69" 
                               stroke="#FAF6F0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M40 46 H55" stroke="#FAF6F0" stroke-width="3.2" stroke-linecap="round"/>
-                        
-                        <!-- Letter P (Lower-Right interlocking with B) -->
                         <path d="M58 46 V108" stroke="#FAF6F0" stroke-width="4.2" stroke-linecap="round"/>
                         <path d="M53 46 H74 C86 46 93 52.5 93 62.5 C93 72.5 86 79 74 79 H58" 
                               stroke="#FAF6F0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -304,62 +524,144 @@
     </div>
 
     <!-- =====================================================================
-         2. MAIN INVITATION CONTENT
+         2. MAIN INVITATION CONTENT (WITH SCATTERED BOTANICAL FLORALS)
          ===================================================================== -->
     <main id="main-ecard" class="min-h-screen max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 opacity-0 transition-opacity duration-1000">
         
         <!-- Card Container -->
-        <div class="bg-cream-50 border border-cream-300 rounded-3xl shadow-[0_20px_50px_-15px_rgba(62,39,35,0.1)] overflow-hidden">
+        <div class="relative bg-cream-50 border border-cream-300 rounded-3xl shadow-[0_20px_50px_-15px_rgba(62,39,35,0.1)] overflow-hidden">
             
-            <!-- Top Bar with Replay Envelope Button -->
-            <div class="flex items-center justify-between px-6 sm:px-10 pt-6 pb-2">
-                <span class="font-serifEn text-xs tracking-[0.25em] uppercase text-brown-600">14 . 01 . 2027</span>
-                <button type="button" onclick="replayEnvelope()"
-                        class="inline-flex items-center gap-1.5 text-xs text-brown-700 hover:text-brown-900 bg-cream-100 hover:bg-cream-200 border border-cream-300 px-3.5 py-1.5 rounded-full transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    <span>ดูซองจดหมายอีกครั้ง</span>
-                </button>
+            <!-- ===============================================================
+                 SCATTERED BOTANICAL DECORATIONS (ประดับกระจายทั่วหน้าการ์ด)
+                 =============================================================== -->
+            
+            <!-- 1. Top-Left Corner Bouquet -->
+            <div class="floral-bloom absolute top-3 left-25 w-5 h-5 sm:w-20 sm:h-10 z-10" style="transition-delay: 0.15s;">
+                <svg viewBox="0 0 135 135" class="w-full h-full botanical-sway" style="transform: rotate(135deg);">
+                    <use href="#bouquet-main"/>
+                </svg>
+            </div>
+
+            <!-- 2. Top-Right Wispy Branch -->
+            <div class="floral-bloom absolute top-20 -right-0 w-20 h-20 sm:w-25 sm:h-25 z-10 opacity-90 " style="transition-delay: 0.3s;">
+                <svg viewBox="0 0 90 90" class="w-full h-full botanical-sway-rev" style="transform: rotate(-135deg);">
+                    <use href="#bouquet-accent"/>
+                </svg>
+            </div>
+
+            <!-- 3. Floating Cotton Puff Left of Hero -->
+            <div class="floral-bloom absolute top-[340px] left-3 sm:left-7 w-12 h-12 z-10 opacity-85" style="transition-delay: 0.45s;">
+                <svg viewBox="-25 -25 55 60" class="w-full h-full botanical-float">
+                    <use href="#single-cotton-accent"/>
+                </svg>
+            </div>
+
+            <!-- 4. Floating Pinecone & Gypsophila Right of Countdown -->
+            <div class="floral-bloom absolute top-[560px] -right-5 w-28 h-28 sm:w-32 sm:h-32 z-10 opacity-85" style="transition-delay: 0.55s;">
+                <svg viewBox="0 0 90 90" class="w-full h-full botanical-sway" style="transform: rotate(-75deg);">
+                    <use href="#bouquet-accent"/>
+                </svg>
+            </div>
+
+            <!-- 5. Left Side Botanical Cluster beside Schedule/Venue -->
+            <div class="floral-bloom absolute top-[890px] -left-2 w-32 h-32 sm:w-36 sm:h-36 z-10 opacity-50" style="transition-delay: 0.6s;">
+                <svg viewBox="0 0 135 135" class="w-full h-full botanical-sway-rev" style="transform: rotate(68deg);">
+                    <use href="#bouquet-main"/>
+                </svg>
+            </div>
+
+            <!-- 6. Floating Cotton Puff Right of Dress Code -->
+            <div class="floral-bloom absolute top-[2000px] right-4 sm:right-8 w-12 h-12 z-10 opacity-85" style="transition-delay: 0.65s;">
+                <svg viewBox="-25 -25 55 60" class="w-full h-full botanical-float" style="transform: scaleX(-1);">
+                    <use href="#single-cotton-accent"/>
+                </svg>
+            </div>
+
+            <!-- 7. Left Accent near RSVP Form -->
+            <div class="floral-bloom absolute top-[1620px] -left-2 w-28 h-28 z-10 opacity-80" style="transition-delay: 0.7s;">
+                <svg viewBox="0 0 90 90" class="w-full h-full botanical-sway" style="transform: rotate(55deg);">
+                    <use href="#bouquet-accent"/>
+                </svg>
+            </div>
+
+            <!-- 8. Bottom-Right Corner Bouquet above Footer -->
+            <div class="floral-bloom absolute bottom-[175px] -right-5 w-36 h-36 sm:w-44 sm:h-44 z-10" style="transition-delay: 0.75s;">
+                <svg viewBox="0 0 135 135" class="w-full h-full botanical-sway-rev" style="transform: rotate(-45deg);">
+                    <use href="#bouquet-main"/>
+                </svg>
             </div>
 
             <!-- ===============================================================
-                 HERO SECTION: BP MONOGRAM LOGO & COUPLE NAMES
+                 TOP BAR WITH REPLAY ENVELOPE & TRIGGER PETALS BUTTONS
                  =============================================================== -->
-            <section class="px-6 sm:px-12 pt-8 pb-12 text-center reveal-section">
-                
-                <!-- BP Monogram Logo Area -->
-                <div class="mb-7 flex justify-center">
-                    <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-cream-300 bg-cream-100/70 p-3 flex items-center justify-center shadow-inner">
-                        
-                        <!-- 
-                          [สำหรับเปลี่ยนรูปโลโก้จริง]
-                          นำลิงก์รูปภาพโลโก้ของบ่าวสาวมาใส่ใน src="..." ด้านล่างได้เลยครับ 
-                          (หากใส่ลิงก์รูปถูกต้อง รูปจะแสดงแทนโลโก้ลายเส้น BP อัตโนมัติ)
-                        -->
-                        <img id="couple-logo-img"
-                             src=""
-                             alt="Boom & Proud Monogram Logo"
-                             style="display:none"
-                             class="w-full h-full object-contain rounded-full"
-                             onload="this.style.display='block'; document.getElementById('default-bp-svg').style.display='none';"
-                             onerror="this.style.display='none'; document.getElementById('default-bp-svg').style.display='flex';" />
+            <div class="flex items-center justify-between px-6 sm:px-10 pt-6 pb-2 relative z-20 gap-2">
+                <span class="font-serifEn text-xs tracking-[0.25em] uppercase text-brown-700 bg-cream-50/85 backdrop-blur-[2px] px-2.5 py-1 rounded-full">
+                    14 . 01 . 2027
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="triggerFloralShower()"
+                            title="โปรยดอกไม้อีกครั้ง"
+                            class="inline-flex items-center gap-1 text-xs text-brown-700 hover:text-brown-900 bg-cream-100/95 hover:bg-cream-200 border border-cream-300 px-3 py-1.5 rounded-full shadow-xs transition-colors">
+                        <svg class="w-3.5 h-3.5 text-gold-muted" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C13.5 5.5 16 7 19 8.5C16 10 13.5 11.5 12 15C10.5 11.5 8 10 5 8.5C8 7 10.5 5.5 12 2ZM19 14C19.8 15.8 21 16.5 22.5 17.2C21 18 19.8 18.7 19 20.5C18.2 18.7 17 18 15.5 17.2C17 16.5 18.2 15.8 19 14ZM6 15C6.8 16.8 8 17.5 9.5 18.2C8 19 6.8 19.7 6 21.5C5.2 19.7 4 19 2.5 18.2C4 17.5 5.2 16.8 6 15Z"/>
+                        </svg>
+                        <span class="hidden sm:inline">โปรยดอกไม้</span>
+                    </button>
+                    <button type="button" onclick="replayEnvelope()"
+                            class="inline-flex items-center gap-1.5 text-xs text-brown-700 hover:text-brown-900 bg-cream-100/95 hover:bg-cream-200 border border-cream-300 px-3.5 py-1.5 rounded-full shadow-xs transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span>ดูซองจดหมายอีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
 
-                        <!-- Default Crisp BP Monogram Vector -->
-                        <div id="default-bp-svg" class="w-full h-full rounded-full border border-brown-800/15 bg-cream-50 flex items-center justify-center">
-                            <svg viewBox="0 0 120 130" class="w-20 h-22 sm:w-22 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <!-- Letter B (Upper-Left with curved tail) -->
-                                <path d="M40 18 V74" stroke="#3E2723" stroke-width="3.6" stroke-linecap="round"/>
-                                <path d="M35 18 H54 C64.5 18 70 23.5 70 31.5 C70 39 64.5 44 55 45.5 C66.5 47 72.5 53.5 72.5 62.5 C72.5 73 62 80 46.5 80 C35 80 26 75.5 20 69" 
-                                      stroke="#3E2723" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M40 45.5 H55" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round"/>
-                                
-                                <!-- Letter P (Lower-Right interlocking) -->
-                                <path d="M58 45.5 V110" stroke="#3E2723" stroke-width="3.6" stroke-linecap="round"/>
-                                <path d="M53 45.5 H74.5 C86.5 45.5 94 52.5 94 62.5 C94 72.5 86.5 79.5 74.5 79.5 H58" 
-                                      stroke="#3E2723" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M53 110 H63.5" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
-                            </svg>
+            <!-- ===============================================================
+                 HERO SECTION: BP MONOGRAM LOGO WITH FLORAL WREATH & COUPLE NAMES
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 pt-8 pb-12 text-center reveal-section relative z-20">
+                
+                <!-- BP Monogram Logo Area with Botanical Floral Wrap -->
+                <div class="mb-8 flex justify-center">
+                    <div class="relative w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center">
+                        
+                        <!-- Botanical Floral Spray Behind & Embracing the Left/Bottom of BP Logo -->
+                        <svg viewBox="0 0 160 160" class="floral-bloom absolute inset-0 w-full h-full pointer-events-none" style="transition-delay: 0.25s;" fill="none">
+                            <use href="#gypsophila-spray" transform="translate(105, 48) rotate(32) scale(0.8)"/>
+                            <use href="#pine-cone" transform="translate(108, 36) rotate(35) scale(0.62)"/>
+                            <use href="#sage-foliage" transform="translate(46, 75) rotate(-32) scale(0.95)"/>
+                            <use href="#gypsophila-spray" transform="translate(52, 68) rotate(-25) scale(1.05)"/>
+                            <use href="#pine-cone" transform="translate(32, 54) rotate(-28) scale(0.75)"/>
+                            <use href="#pine-cone" transform="translate(42, 45) rotate(-14) scale(0.68)"/>
+                            <use href="#cotton-flower" transform="translate(45, 96) rotate(-18) scale(0.88)"/>
+                            <use href="#cotton-flower" transform="translate(58, 122) rotate(12) scale(0.56)"/>
+                            <use href="#gypsophila-spray" transform="translate(115, 102) rotate(58) scale(0.85)"/>
+                            <use href="#cotton-flower" transform="translate(116, 118) rotate(28) scale(0.48)"/>
+                        </svg>
+
+                        <!-- Inner Medallion Ring -->
+                        <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-cream-300/90 bg-cream-50/85 backdrop-blur-[2px] p-3 flex items-center justify-center shadow-sm">
+                            <img id="couple-logo-img"
+                                 src=""
+                                 alt="Boom & Proud Monogram Logo"
+                                 style="display:none"
+                                 class="w-full h-full object-contain rounded-full"
+                                 onload="this.style.display='block'; document.getElementById('default-bp-svg').style.display='none';"
+                                 onerror="this.style.display='none'; document.getElementById('default-bp-svg').style.display='flex';" />
+
+                            <div id="default-bp-svg" class="w-full h-full rounded-full border border-brown-800/15 bg-cream-50/90 flex items-center justify-center">
+                                <svg viewBox="0 0 120 130" class="w-20 h-22 sm:w-22 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M40 18 V74" stroke="#4A3525" stroke-width="3.8" stroke-linecap="round"/>
+                                    <path d="M35 18 H54 C64.5 18 70 23.5 70 31.5 C70 39 64.5 44 55 45.5 C66.5 47 72.5 53.5 72.5 62.5 C72.5 73 62 80 46.5 80 C35 80 26 75.5 20 69" 
+                                          stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M40 45.5 H55" stroke="#4A3525" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M58 45.5 V110" stroke="#4A3525" stroke-width="3.8" stroke-linecap="round"/>
+                                    <path d="M53 45.5 H74.5 C86.5 45.5 94 52.5 94 62.5 C94 72.5 86.5 79.5 74.5 79.5 H58" 
+                                          stroke="#4A3525" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M53 110 H63.5" stroke="#4A3525" stroke-width="3" stroke-linecap="round"/>
+                                </svg>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -368,19 +670,19 @@
                     Together With Their Families
                 </p>
 
-                <!-- Couple Names -->
                 <h1 class="font-serifEn text-5xl sm:text-6xl font-normal text-brown-900 tracking-wide leading-tight">
                     Boom <span class="font-serifEn italic text-3xl sm:text-4xl text-gold-muted mx-1">&amp;</span> Proud
                 </h1>
 
-                <!-- Minimalist Divider -->
+                <!-- Minimalist Divider with Tiny Cotton Accent -->
                 <div class="flex items-center justify-center gap-3 my-6">
-                    <span class="h-[1px] w-12 bg-cream-300"></span>
-                    <span class="w-1.5 h-1.5 rounded-full bg-gold-muted"></span>
-                    <span class="h-[1px] w-12 bg-cream-300"></span>
+                    <span class="h-[1px] w-14 bg-cream-300"></span>
+                    <svg viewBox="-20 -20 40 40" class="w-5 h-5">
+                        <use href="#cotton-flower" transform="scale(0.55)"/>
+                    </svg>
+                    <span class="h-[1px] w-14 bg-cream-300"></span>
                 </div>
 
-                <!-- Invitation Message -->
                 <p class="text-base sm:text-lg text-brown-900 leading-relaxed max-w-md mx-auto font-normal">
                     ขอเรียนเชิญท่าน<br>
                     ร่วมเป็นเกียรติและร่วมรับประทานอาหาร<br>
@@ -394,26 +696,26 @@
             <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
 
             <!-- ===============================================================
-                 COUNTDOWN TIMER SECTION (14 Jan 2027, 11:30 AM)
+                 COUNTDOWN TIMER SECTION
                  =============================================================== -->
-            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section relative z-20">
                 <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Counting Down To Our Day</p>
                 <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-7">นับถอยหลังสู่วันสำคัญ</h2>
 
                 <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
-                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
                         <span id="cd-days" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
                         <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">วัน</span>
                     </div>
-                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
                         <span id="cd-hours" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
                         <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">ชั่วโมง</span>
                     </div>
-                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
                         <span id="cd-minutes" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
                         <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">นาที</span>
                     </div>
-                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                    <div class="bg-cream-100/95 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
                         <span id="cd-seconds" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
                         <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">วินาที</span>
                     </div>
@@ -423,14 +725,18 @@
             <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
 
             <!-- ===============================================================
-                 SCHEDULE & VENUE SECTION (Lunch Reception at Oyard)
+                 SCHEDULE & VENUE SECTION
                  =============================================================== -->
-            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section relative z-20">
                 <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Schedule &amp; Venue</p>
-                <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-7">กำหนดการและสถานที่จัดงาน</h2>
+                <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-8">กำหนดการและสถานที่จัดงาน</h2>
 
                 <!-- Date & Lunch Reception Box -->
-                <div class="bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto mb-5">
+                <div class="relative bg-cream-100/95 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto mb-6 shadow-xs">
+                    <svg viewBox="0 0 135 135" class="floral-bloom absolute -top-8 -right-6 w-24 h-24 pointer-events-none" style="transition-delay: 0.4s; transform: rotate(22deg);">
+                        <use href="#bouquet-main"/>
+                    </svg>
+
                     <p class="font-serifEn text-xs uppercase tracking-[0.25em] text-brown-600 mb-1">Thursday</p>
                     <p class="text-2xl sm:text-3xl font-medium text-brown-900">14 มกราคม 2027</p>
                     <p class="font-serifEn text-sm text-brown-600 mt-1">14 January 2027</p>
@@ -454,7 +760,8 @@
                 </div>
 
                 <!-- Venue Box: Oyard -->
-                <div class="bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto">
+                <div class="relative bg-cream-100/95 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto shadow-xs">
+                    
                     <div class="w-10 h-10 rounded-full bg-brown-800/10 text-brown-800 flex items-center justify-center mx-auto mb-2.5">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -462,14 +769,14 @@
                         </svg>
                     </div>
                     <p class="text-xs uppercase tracking-[0.2em] text-brown-600 mb-1">Venue / สถานที่จัดงาน</p>
-                    <h3 class="text-xl sm:text-2xl font-medium text-brown-900 mb-5">
-                        Oyard 
+                    <h3 class="text-xl sm:text-2xl font-medium text-brown-900 mb-1.5">
+                        Oyard
                     </h3>
-		    <p class="text-xs sm:text-sm text-brown-600 font-light mb-5">
+                    <p class="text-xs sm:text-sm text-brown-600 font-light leading-snug mb-5">
                         Phutthamonthon Sai 1 Rd, Phasi Charoen, Bangkok
                     </p>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3 relative z-10">
                         <a href="https://maps.app.goo.gl/WrCAeY7AQM3K3QX96"
                            target="_blank"
                            rel="noopener noreferrer"
@@ -495,35 +802,30 @@
             <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
 
             <!-- ===============================================================
-                 DRESS CODE SECTION (5 Pastel Colors)
+                 DRESS CODE SECTION
                  =============================================================== -->
-            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section relative z-20">
                 <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Dress Code</p>
                 <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-2">ธีมชุดสีพาสเทล</h2>
                 <p class="text-xs sm:text-sm text-brown-600 font-light mb-7">Pastel Color Palette — ขอเชิญร่วมแต่งกายในโทนสีพาสเทลอ่อนละมุน</p>
 
                 <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 max-w-md mx-auto">
-                    <!-- 1. ชมพูพาสเทล -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #F4D5D9;"></div>
                         <span class="text-[11px] text-brown-700 font-light">ชมพูพาสเทล</span>
                     </div>
-                    <!-- 2. ฟ้าพาสเทล -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #D4E4F2;"></div>
                         <span class="text-[11px] text-brown-700 font-light">ฟ้าพาสเทล</span>
                     </div>
-                    <!-- 3. เขียวมิ้นต์ -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #D5E3D5;"></div>
                         <span class="text-[11px] text-brown-700 font-light">เขียวมิ้นต์</span>
                     </div>
-                    <!-- 4. เหลืองครีมพาสเทล -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #F6E8C8;"></div>
                         <span class="text-[11px] text-brown-700 font-light">เหลืองครีมพาสเทล</span>
                     </div>
-                    <!-- 5. ม่วงลาเวนเดอร์ -->
                     <div class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #E3D9EE;"></div>
                         <span class="text-[11px] text-brown-700 font-light">ม่วงลาเวนเดอร์</span>
@@ -536,18 +838,15 @@
             <!-- ===============================================================
                  RSVP FORM SECTION
                  =============================================================== -->
-            <section class="px-6 sm:px-12 py-11 reveal-section">
+            <section class="px-6 sm:px-12 pt-11 pb-16 reveal-section relative z-20">
                 <div class="text-center mb-7">
                     <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">R . S . V . P</p>
                     <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-2">ตอบรับการเข้าร่วมงาน</h2>
                     <p class="text-xs sm:text-sm text-brown-600 font-light">กรุณาแจ้งยืนยันการเข้าร่วมงานเพื่อความสะดวกในการจัดเตรียมที่นั่งและอาหาร</p>
                 </div>
 
-                <!-- Form Box -->
-                <div id="rsvp-form-container" class="max-w-md mx-auto bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8">
+                <div id="rsvp-form-container" class="max-w-md mx-auto bg-cream-100/95 border border-cream-300 rounded-2xl p-6 sm:p-8 shadow-xs">
                     <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-5">
-                        
-                        <!-- Name -->
                         <div>
                             <label for="guest-name" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
                                 ชื่อ - นามสกุล <span class="text-red-700">*</span>
@@ -560,7 +859,6 @@
                                    class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 placeholder-brown-600/40 text-sm focus:outline-none focus:border-brown-800 transition-colors">
                         </div>
 
-                        <!-- Guest Count -->
                         <div>
                             <label for="guest-count" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
                                 จำนวนผู้เข้าร่วมงาน (รวมตัวท่านเอง) <span class="text-red-700">*</span>
@@ -574,7 +872,6 @@
                             </select>
                         </div>
 
-                        <!-- Message -->
                         <div>
                             <label for="guest-note" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
                                 คำอวยพรถึงบ่าวสาว
@@ -586,7 +883,6 @@
                                       class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 placeholder-brown-600/40 text-sm focus:outline-none focus:border-brown-800 transition-colors resize-none"></textarea>
                         </div>
 
-                        <!-- Submit Button -->
                         <button type="submit"
                                 id="rsvp-submit-btn"
                                 class="w-full bg-brown-800 hover:bg-brown-900 disabled:opacity-60 disabled:cursor-not-allowed text-cream-100 text-sm font-normal py-3.5 rounded-full shadow-md transition-all flex items-center justify-center gap-2">
@@ -595,8 +891,7 @@
                     </form>
                 </div>
 
-                <!-- Thank You Card (Shown after submit) -->
-                <div id="rsvp-success-card" class="hidden max-w-md mx-auto bg-cream-100 border border-brown-800/20 rounded-2xl p-8 text-center">
+                <div id="rsvp-success-card" class="hidden max-w-md mx-auto bg-cream-100/95 border border-brown-800/20 rounded-2xl p-8 text-center">
                     <div class="w-12 h-12 rounded-full bg-brown-800 text-cream-100 flex items-center justify-center mx-auto mb-4">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -617,7 +912,7 @@
             <!-- ===============================================================
                  FOOTER SECTION
                  =============================================================== -->
-            <footer class="bg-brown-900 text-cream-200 px-6 py-10 text-center">
+            <footer class="bg-brown-900 text-cream-200 px-6 py-10 text-center relative z-20">
                 <div class="w-14 h-14 rounded-full border border-cream-300/30 flex items-center justify-center mx-auto mb-4">
                     <svg viewBox="0 0 120 130" class="w-8 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M40 18 V74" stroke="#FAF6F0" stroke-width="4" stroke-linecap="round"/>
@@ -647,9 +942,124 @@
          JAVASCRIPT LOGIC
          ===================================================================== -->
     <script>
-        // 1. ENVELOPE OPENING & REPLAY LOGIC
         let isEnvelopeOpened = false;
+        let showerInterval = null;
 
+        // 1. FALLING FLORAL SHOWER EFFECT (ดอกยิปโซ ปุยฝ้าย และกลีบดอกไม้สีพาสเทลโปรยปราย)
+        function createFallingFloral() {
+            const container = document.getElementById('petal-shower-container');
+            if (!container) return;
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'falling-floral-item';
+
+            const inner = document.createElement('div');
+            inner.className = 'falling-floral-inner';
+
+            // สุ่มตำแหน่งแนวนอน ขนาด และความเร็ว
+            const startLeft = Math.random() * 100; // 0 - 100vw
+            const fallDuration = 4.8 + Math.random() * 3.8; // 4.8 - 8.6 วินาที
+            const swayDuration = 2.2 + Math.random() * 2.0;
+            const swayAmt = (18 + Math.random() * 35) + 'px';
+            const rotStart = Math.floor(Math.random() * 360);
+            const rotEnd = rotStart + (Math.random() > 0.5 ? 240 : -240);
+
+            wrapper.style.left = startLeft + 'vw';
+            wrapper.style.animationDuration = fallDuration + 's';
+
+            inner.style.setProperty('--sway-amt', swayAmt);
+            inner.style.setProperty('--rot-start', rotStart);
+            inner.style.setProperty('--rot-end', rotEnd);
+            inner.style.animationDuration = swayDuration + 's';
+
+            // สุ่มชนิดของดอกไม้ที่โปรย (1: ดอกยิปโซขาวครีม, 2: ปุยฝ้ายจิ๋ว, 3: กลีบดอกไม้พาสเทล, 4: ใบไม้สีเขียวหม่น)
+            const typeRoll = Math.random();
+            if (typeRoll < 0.42) {
+                // ดอกยิปโซ 5 กลีบเล็กสีขาวครีม
+                const size = 15 + Math.random() * 7;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="5.5" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="18" cy="10" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="15.8" cy="17" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="8.2" cy="17" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="6" cy="10" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="12" cy="12" r="2.3" fill="#D4AF37" opacity="0.8"/>
+                    </svg>`;
+            } else if (typeRoll < 0.65) {
+                // ปุยดอกฝ้ายนุ่มฟูขนาดเล็ก
+                const size = 18 + Math.random() * 8;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="-20 -20 40 40" fill="none">
+                        <circle cx="0" cy="-6" r="7" fill="#FFFFFF" stroke="#E2D6C0" stroke-width="0.6"/>
+                        <circle cx="-6" cy="0" r="6.8" fill="#FAF6F0" stroke="#E2D6C0" stroke-width="0.6"/>
+                        <circle cx="6" cy="0" r="6.8" fill="#FAF6F0" stroke="#E2D6C0" stroke-width="0.6"/>
+                        <circle cx="0" cy="4" r="6.5" fill="#FFFDF9" stroke="#E2D6C0" stroke-width="0.6"/>
+                    </svg>`;
+            } else if (typeRoll < 0.88) {
+                // กลีบดอกไม้โทนพาสเทลอ่อน (เข้ากับธีมชุดในงาน)
+                const pastelColors = ['#F4D5D9', '#F6E8C8', '#E3D9EE', '#EDE4D3'];
+                const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                const size = 12 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 2 C15 6, 17 13, 10 18 C3 13, 5 6, 10 2 Z" fill="${color}" stroke="#D4C3A3" stroke-width="0.5"/>
+                    </svg>`;
+            } else {
+                // ใบไม้เล็กสีเขียวหม่น (Sage leaf)
+                const size = 14 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 2 C14 7, 14 14, 10 18 C6 14, 6 7, 10 2 Z" fill="#9BA88D" opacity="0.85"/>
+                    </svg>`;
+            }
+
+            wrapper.appendChild(inner);
+            container.appendChild(wrapper);
+
+            // ลบ element ออกจาก DOM เมื่อตกพ้นหน้าจอแล้วเพื่อไม่ให้กินหน่วยความจำ
+            setTimeout(function () {
+                if (wrapper.parentNode) {
+                    wrapper.parentNode.removeChild(wrapper);
+                }
+            }, (fallDuration + 0.3) * 1000);
+        }
+
+        function triggerFloralShower(durationMs = 6500) {
+            if (showerInterval) {
+                clearInterval(showerInterval);
+            }
+
+            // โปรยชุดแรกทันที 30 ดอกแบบกระจายจังหวะ
+            for (let i = 0; i < 14; i++) {
+                setTimeout(createFallingFloral, i * 110);
+            }
+
+            // โปรยต่อเนื่องอย่างนุ่มนวลตามระยะเวลาที่กำหนด แล้วค่อยๆ หยุด
+            showerInterval = setInterval(function () {
+                createFallingFloral();
+            }, 220);
+
+            setTimeout(function () {
+                if (showerInterval) {
+                    clearInterval(showerInterval);
+                    showerInterval = null;
+                }
+            }, durationMs);
+        }
+
+        function clearFloralShower() {
+            if (showerInterval) {
+                clearInterval(showerInterval);
+                showerInterval = null;
+            }
+            const container = document.getElementById('petal-shower-container');
+            if (container) {
+                container.innerHTML = '';
+            }
+        }
+
+        // 2. ENVELOPE OPENING & REPLAY LOGIC
         function openEnvelope() {
             if (isEnvelopeOpened) return;
             isEnvelopeOpened = true;
@@ -658,16 +1068,19 @@
             const overlay = document.getElementById('envelope-overlay');
             const mainEcard = document.getElementById('main-ecard');
 
-            // Step 1: Open flap and slide inner card up
             envelopeBox.classList.add('is-open');
 
-            // Step 2: Fade out overlay smoothly
+            // เริ่มโปรยดอกไม้ต้อนรับจังหวะที่การ์ดเริ่มเลื่อนออกมาและซองจางลง
+            setTimeout(function () {
+                triggerFloralShower(7000);
+            }, 750);
+
             setTimeout(function () {
                 overlay.classList.add('fade-out');
                 mainEcard.classList.remove('opacity-0');
+                mainEcard.classList.add('ecard-revealed');
                 triggerScrollReveal();
 
-                // Step 3: Hide overlay completely after fade transition
                 setTimeout(function () {
                     overlay.style.display = 'none';
                 }, 850);
@@ -676,20 +1089,21 @@
 
         function replayEnvelope() {
             isEnvelopeOpened = false;
+            clearFloralShower();
+
             const envelopeBox = document.getElementById('envelope-box');
             const overlay = document.getElementById('envelope-overlay');
             const mainEcard = document.getElementById('main-ecard');
 
             envelopeBox.classList.remove('is-open');
             overlay.style.display = 'flex';
-            // Force reflow so opacity transition runs smoothly
             void overlay.offsetWidth;
             overlay.classList.remove('fade-out');
             mainEcard.classList.add('opacity-0');
+            mainEcard.classList.remove('ecard-revealed');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Support Enter / Space key on envelope
         document.getElementById('envelope-box').addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -697,7 +1111,7 @@
             }
         });
 
-        // 2. LIVE COUNTDOWN TIMER (14 Jan 2027, 11:30:00 UTC+7)
+        // 3. COUNTDOWN TIMER
         const weddingDate = new Date('2027-01-14T11:30:00+07:00').getTime();
 
         function updateCountdown() {
@@ -726,7 +1140,7 @@
         setInterval(updateCountdown, 1000);
         updateCountdown();
 
-        // 3. SCROLL REVEAL ANIMATION
+        // 4. SCROLL REVEAL
         function triggerScrollReveal() {
             const sections = document.querySelectorAll('.reveal-section');
             const observer = new IntersectionObserver(function (entries) {
@@ -742,7 +1156,7 @@
             });
         }
 
-        // 4. DOWNLOAD CALENDAR (.ICS FOR 14 JAN 2027 11:30 - 14:00 UTC+7)
+        // 5. CALENDAR DOWNLOAD (.ICS)
         function downloadCalendarEvent() {
             const icsLines = [
                 'BEGIN:VCALENDAR',
@@ -771,7 +1185,7 @@
             showToast('บันทึกไฟล์ปฏิทินเรียบร้อยแล้ว');
         }
 
-        // 5. RSVP FORM SUBMISSION TO GOOGLE APPS SCRIPT
+        // 6. RSVP SUBMISSION TO GOOGLE SHEETS
         const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDPpcpXi2Dvumnvo9u5P39PuPtsB0eWX_1W11xqxNFuu7miHLWkkq2xjwK1EnDpDBq_g/exec';
 
         async function handleRsvpSubmit(event) {
@@ -815,7 +1229,7 @@
                     });
                     localStorage.setItem('boom_proud_rsvp', JSON.stringify(existing));
                 } catch (storageErr) {
-                    // Ignore storage error in restricted environments
+                    // Ignore storage error
                 }
 
                 const summaryText = document.getElementById('rsvp-summary-text');
@@ -823,6 +1237,9 @@
 
                 document.getElementById('rsvp-form-container').classList.add('hidden');
                 document.getElementById('rsvp-success-card').classList.remove('hidden');
+                
+                // โปรยดอกไม้ฉลองเล็กน้อยหลังกดส่งข้อมูลตอบรับ
+                triggerFloralShower(4000);
                 showToast('ส่งข้อมูลตอบรับเรียบร้อยแล้ว');
             } catch (error) {
                 console.error('RSVP Submission Error:', error);
@@ -839,7 +1256,6 @@
             document.getElementById('rsvp-form-container').classList.remove('hidden');
         }
 
-        // Helper: Toast Notification & XSS Escape
         function showToast(msg) {
             const toast = document.getElementById('toast-message');
             toast.textContent = msg;

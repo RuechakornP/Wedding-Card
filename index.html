@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boom & Proud — Wedding Invitation | 14 Jan 2027</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cormorant Garamond, Playfair Display & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FFFDF9',
+                            100: '#FAF6F0',
+                            200: '#EDE4D3',
+                            300: '#E2D6C0',
+                            400: '#D4C3A3',
+                        },
+                        brown: {
+                            600: '#6D4C41',
+                            700: '#5D4037',
+                            800: '#4A3525',
+                            900: '#3E2723',
+                        },
+                        gold: {
+                            light: '#F5EFE6',
+                            accent: '#D4AF37',
+                            muted: '#B89F8D',
+                        }
+                    },
+                    fontFamily: {
+                        serifEn: ['"Cormorant Garamond"', '"Playfair Display"', 'serif'],
+                        sansTh: ['"Prompt"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            color: #3E2723;
+            font-family: 'Prompt', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Subtle Paper Texture */
+        .paper-texture {
+            background-image: radial-gradient(rgba(62, 39, 35, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* =========================================================
+           1. FULLSCREEN CENTERED ENVELOPE OVERLAY
+           ========================================================= */
+        #envelope-overlay {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #FAF6F0;
+            z-index: 9999;
+            padding: 1.5rem;
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #envelope-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-stage {
+            perspective: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .envelope-box {
+            position: relative;
+            width: 340px;
+            max-width: 90vw;
+            height: 230px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            border-radius: 10px;
+            box-shadow: 0 22px 45px -12px rgba(62, 39, 35, 0.22);
+        }
+
+        .envelope-box:hover:not(.is-open) {
+            transform: translateY(-5px);
+        }
+
+        /* Ensure inner elements never block click events */
+        .envelope-box * {
+            pointer-events: none;
+        }
+
+        /* Back Base of Envelope */
+        .env-back {
+            position: absolute;
+            inset: 0;
+            background-color: #DFD1B8;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        /* Inner Invitation Card that slides up */
+        .env-card {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 14px;
+            bottom: 14px;
+            background-color: #FFFDF9;
+            border: 1px solid #E2D6C0;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1rem;
+            z-index: 2;
+            box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+        }
+
+        /* Front Pocket Layer */
+        .env-pocket {
+            position: absolute;
+            inset: 0;
+            background-color: #EDE4D3;
+            clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 10px;
+            z-index: 3;
+        }
+
+        /* Subtle Pocket Fold Highlight */
+        .env-pocket-bottom {
+            position: absolute;
+            inset: 0;
+            background-color: #F3ECE0;
+            clip-path: polygon(0 100%, 50% 52%, 100% 100%);
+            border-radius: 0 0 10px 10px;
+            z-index: 4;
+        }
+
+        /* Top Triangular Flap */
+        .env-flap {
+            position: absolute;
+            inset: 0;
+            background-color: #E2D6C0;
+            clip-path: polygon(0 0, 50% 58%, 100% 0);
+            border-radius: 10px 10px 0 0;
+            transform-origin: top center;
+            z-index: 5;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.05s linear 0.32s;
+            filter: drop-shadow(0 4px 6px rgba(62, 39, 35, 0.12));
+        }
+
+        /* Wax Seal (76px Circle) */
+        .wax-seal-btn {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 76px;
+            height: 76px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, #5C4330, #4A3525 70%, #382619 100%);
+            border: 2px solid #D4AF37;
+            box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 6;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+
+        .envelope-box:hover:not(.is-open) .wax-seal-btn {
+            transform: translate(-50%, -50%) scale(1.07);
+        }
+
+        /* Open Animation States */
+        .envelope-box.is-open .wax-seal-btn {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.75);
+        }
+
+        .envelope-box.is-open .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-box.is-open .env-card {
+            transform: translateY(-95px);
+        }
+
+        @keyframes pulseRing {
+            0%, 100% { box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), 0 0 0 0 rgba(212, 175, 55, 0.45), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55); }
+            50% { box-shadow: 0 8px 20px rgba(56, 38, 25, 0.35), 0 0 0 12px rgba(212, 175, 55, 0), inset 0 0 0 3px #4A3525, inset 0 0 0 4px rgba(245, 239, 230, 0.55); }
+        }
+
+        .wax-seal-pulse {
+            animation: pulseRing 2.6s infinite;
+        }
+
+        /* Scroll Reveal */
+        .reveal-section {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal-section.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="paper-texture antialiased selection:bg-brown-800 selection:text-cream-100">
+
+    <!-- =====================================================================
+         1. ENVELOPE OPENING OVERLAY (Fixed Fullscreen Center)
+         ===================================================================== -->
+    <div id="envelope-overlay">
+        <!-- Header Text above Envelope -->
+        <div class="mb-7 text-center">
+            <p class="font-serifEn text-xs uppercase tracking-[0.35em] text-brown-600 mb-1.5">Wedding Invitation</p>
+            <h2 class="font-serifEn text-2xl sm:text-3xl text-brown-900 italic">Boom &amp; Proud</h2>
+        </div>
+
+        <!-- Interactive Envelope Box -->
+        <div class="envelope-stage">
+            <div id="envelope-box"
+                 class="envelope-box"
+                 role="button"
+                 tabindex="0"
+                 aria-label="แตะที่ตราประทับเพื่อเปิดการ์ดเชิญ"
+                 onclick="openEnvelope()">
+                
+                <!-- 1. Envelope Back -->
+                <div class="env-back"></div>
+
+                <!-- 2. Inner Card Preview -->
+                <div class="env-card">
+                    <span class="font-serifEn text-[10px] uppercase tracking-[0.28em] text-brown-600 mb-1">Save The Date</span>
+                    <h3 class="font-serifEn text-2xl font-medium text-brown-900 tracking-wide">Boom &amp; Proud</h3>
+                    <div class="w-9 h-[1px] bg-gold-muted my-2"></div>
+                    <p class="text-xs text-brown-600">14 มกราคม 2027 • 11.30 น.</p>
+                </div>
+
+                <!-- 3. Front Side Pocket -->
+                <div class="env-pocket"></div>
+
+                <!-- 4. Bottom Pocket Triangle -->
+                <div class="env-pocket-bottom"></div>
+
+                <!-- 5. Top Triangular Flap -->
+                <div class="env-flap"></div>
+
+                <!-- 6. Wax Seal with Crisp BP Monogram -->
+                <div class="wax-seal-btn wax-seal-pulse">
+                    <svg viewBox="0 0 120 130" class="w-10 h-11 overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Letter B (Upper-Left with sweeping bottom flourish) -->
+                        <path d="M40 20 V74" stroke="#FAF6F0" stroke-width="4.2" stroke-linecap="round"/>
+                        <path d="M35 20 H54 C64 20 69 25 69 32.5 C69 39.5 64 44.5 55 46 C66 47.5 72 53.5 72 62 C72 72 62 79 47 79 C36 79 27 75 21 69" 
+                              stroke="#FAF6F0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M40 46 H55" stroke="#FAF6F0" stroke-width="3.2" stroke-linecap="round"/>
+                        
+                        <!-- Letter P (Lower-Right interlocking with B) -->
+                        <path d="M58 46 V108" stroke="#FAF6F0" stroke-width="4.2" stroke-linecap="round"/>
+                        <path d="M53 46 H74 C86 46 93 52.5 93 62.5 C93 72.5 86 79 74 79 H58" 
+                              stroke="#FAF6F0" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M53 108 H63" stroke="#FAF6F0" stroke-width="3.4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instruction Text Below Envelope -->
+        <div class="mt-8 text-center">
+            <button type="button" onclick="openEnvelope()" class="inline-flex flex-col items-center gap-1.5 text-brown-700 hover:text-brown-900 transition-colors">
+                <span class="text-sm font-normal tracking-wide">แตะที่ตราประทับเพื่อเปิดการ์ดเชิญ</span>
+                <span class="font-serifEn text-[11px] uppercase tracking-[0.25em] text-brown-600">Tap to Open</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. MAIN INVITATION CONTENT
+         ===================================================================== -->
+    <main id="main-ecard" class="min-h-screen max-w-2xl mx-auto px-4 sm:px-8 py-8 sm:py-12 opacity-0 transition-opacity duration-1000">
+        
+        <!-- Card Container -->
+        <div class="bg-cream-50 border border-cream-300 rounded-3xl shadow-[0_20px_50px_-15px_rgba(62,39,35,0.1)] overflow-hidden">
+            
+            <!-- Top Bar with Replay Envelope Button -->
+            <div class="flex items-center justify-between px-6 sm:px-10 pt-6 pb-2">
+                <span class="font-serifEn text-xs tracking-[0.25em] uppercase text-brown-600">14 . 01 . 2027</span>
+                <button type="button" onclick="replayEnvelope()"
+                        class="inline-flex items-center gap-1.5 text-xs text-brown-700 hover:text-brown-900 bg-cream-100 hover:bg-cream-200 border border-cream-300 px-3.5 py-1.5 rounded-full transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <span>ดูซองจดหมายอีกครั้ง</span>
+                </button>
+            </div>
+
+            <!-- ===============================================================
+                 HERO SECTION: BP MONOGRAM LOGO & COUPLE NAMES
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 pt-8 pb-12 text-center reveal-section">
+                
+                <!-- BP Monogram Logo Area -->
+                <div class="mb-7 flex justify-center">
+                    <div class="relative w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-cream-300 bg-cream-100/70 p-3 flex items-center justify-center shadow-inner">
+                        
+                        <!-- 
+                          [สำหรับเปลี่ยนรูปโลโก้จริง]
+                          นำลิงก์รูปภาพโลโก้ของบ่าวสาวมาใส่ใน src="..." ด้านล่างได้เลยครับ 
+                          (หากใส่ลิงก์รูปถูกต้อง รูปจะแสดงแทนโลโก้ลายเส้น BP อัตโนมัติ)
+                        -->
+                        <img id="couple-logo-img"
+                             src=""
+                             alt="Boom & Proud Monogram Logo"
+                             style="display:none"
+                             class="w-full h-full object-contain rounded-full"
+                             onload="this.style.display='block'; document.getElementById('default-bp-svg').style.display='none';"
+                             onerror="this.style.display='none'; document.getElementById('default-bp-svg').style.display='flex';" />
+
+                        <!-- Default Crisp BP Monogram Vector -->
+                        <div id="default-bp-svg" class="w-full h-full rounded-full border border-brown-800/15 bg-cream-50 flex items-center justify-center">
+                            <svg viewBox="0 0 120 130" class="w-20 h-22 sm:w-22 sm:h-24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Letter B (Upper-Left with curved tail) -->
+                                <path d="M40 18 V74" stroke="#3E2723" stroke-width="3.6" stroke-linecap="round"/>
+                                <path d="M35 18 H54 C64.5 18 70 23.5 70 31.5 C70 39 64.5 44 55 45.5 C66.5 47 72.5 53.5 72.5 62.5 C72.5 73 62 80 46.5 80 C35 80 26 75.5 20 69" 
+                                      stroke="#3E2723" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M40 45.5 H55" stroke="#3E2723" stroke-width="2.8" stroke-linecap="round"/>
+                                
+                                <!-- Letter P (Lower-Right interlocking) -->
+                                <path d="M58 45.5 V110" stroke="#3E2723" stroke-width="3.6" stroke-linecap="round"/>
+                                <path d="M53 45.5 H74.5 C86.5 45.5 94 52.5 94 62.5 C94 72.5 86.5 79.5 74.5 79.5 H58" 
+                                      stroke="#3E2723" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M53 110 H63.5" stroke="#3E2723" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="font-serifEn text-xs sm:text-sm uppercase tracking-[0.35em] text-brown-600 mb-3">
+                    Together With Their Families
+                </p>
+
+                <!-- Couple Names -->
+                <h1 class="font-serifEn text-5xl sm:text-6xl font-normal text-brown-900 tracking-wide leading-tight">
+                    Boom <span class="font-serifEn italic text-3xl sm:text-4xl text-gold-muted mx-1">&amp;</span> Proud
+                </h1>
+
+                <!-- Minimalist Divider -->
+                <div class="flex items-center justify-center gap-3 my-6">
+                    <span class="h-[1px] w-12 bg-cream-300"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-muted"></span>
+                    <span class="h-[1px] w-12 bg-cream-300"></span>
+                </div>
+
+                <!-- Invitation Message -->
+                <p class="text-base sm:text-lg text-brown-900 leading-relaxed max-w-md mx-auto font-normal">
+                    ขอเรียนเชิญท่าน<br>
+                    ร่วมเป็นเกียรติและร่วมรับประทานอาหาร<br>
+                    เนื่องในวันสำคัญของเราทั้งสองคน
+                </p>
+                <p class="font-serifEn italic text-sm sm:text-base text-brown-600 mt-2.5">
+                    Cordially invite you to celebrate our wedding luncheon
+                </p>
+            </section>
+
+            <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
+
+            <!-- ===============================================================
+                 COUNTDOWN TIMER SECTION (14 Jan 2027, 11:30 AM)
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+                <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Counting Down To Our Day</p>
+                <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-7">นับถอยหลังสู่วันสำคัญ</h2>
+
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                        <span id="cd-days" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">วัน</span>
+                    </div>
+                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                        <span id="cd-hours" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">ชั่วโมง</span>
+                    </div>
+                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                        <span id="cd-minutes" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">นาที</span>
+                    </div>
+                    <div class="bg-cream-100 border border-cream-300 rounded-2xl py-4 px-2 shadow-sm">
+                        <span id="cd-seconds" class="block font-serifEn text-2xl sm:text-4xl font-semibold text-brown-900">00</span>
+                        <span class="block text-[11px] sm:text-xs text-brown-600 mt-1 font-light">วินาที</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
+
+            <!-- ===============================================================
+                 SCHEDULE & VENUE SECTION (Lunch Reception at Oyard)
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+                <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Schedule &amp; Venue</p>
+                <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-7">กำหนดการและสถานที่จัดงาน</h2>
+
+                <!-- Date & Lunch Reception Box -->
+                <div class="bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto mb-5">
+                    <p class="font-serifEn text-xs uppercase tracking-[0.25em] text-brown-600 mb-1">Thursday</p>
+                    <p class="text-2xl sm:text-3xl font-medium text-brown-900">14 มกราคม 2027</p>
+                    <p class="font-serifEn text-sm text-brown-600 mt-1">14 January 2027</p>
+
+                    <div class="my-5 border-t border-cream-300"></div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="w-11 h-11 rounded-full bg-cream-200 border border-cream-300 flex items-center justify-center text-brown-800 mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 3v7a3 3 0 003 3h1v8m0-8h1a3 3 0 003-3V3M7 3v7m10-7v18m0-18c1.657 0 3 1.79 3 4v4c0 1.657-1.343 3-3 3" />
+                            </svg>
+                        </div>
+                        <span class="inline-block px-4 py-1 rounded-full bg-brown-800 text-cream-100 text-xs tracking-wider mb-2">
+                            เวลา 11.30 น.
+                        </span>
+                        <h3 class="text-lg sm:text-xl font-medium text-brown-900">
+                            ร่วมรับประทานอาหาร
+                        </h3>
+                        <p class="font-serifEn italic text-sm text-brown-600 mt-0.5">Lunch Reception</p>
+                    </div>
+                </div>
+
+                <!-- Venue Box: Oyard -->
+                <div class="bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8 max-w-md mx-auto">
+                    <div class="w-10 h-10 rounded-full bg-brown-800/10 text-brown-800 flex items-center justify-center mx-auto mb-2.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-brown-600 mb-1">Venue / สถานที่จัดงาน</p>
+                    <h3 class="text-xl sm:text-2xl font-medium text-brown-900 mb-5">
+                        Oyard 
+                    </h3>
+		    <p class="text-xs sm:text-sm text-brown-600 font-light mb-5">
+                        Phutthamonthon Sai 1 Rd, Phasi Charoen, Bangkok
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <a href="https://maps.app.goo.gl/WrCAeY7AQM3K3QX96"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brown-800 hover:bg-brown-900 text-cream-100 text-sm font-normal px-6 py-3 rounded-full shadow-md transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                            </svg>
+                            <span>เปิดแผนที่ Google Maps</span>
+                        </a>
+
+                        <button type="button"
+                                onclick="downloadCalendarEvent()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-cream-50 hover:bg-cream-200 text-brown-800 border border-brown-800/30 text-sm font-normal px-5 py-3 rounded-full transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            <span>บันทึกลงปฏิทิน</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
+
+            <!-- ===============================================================
+                 DRESS CODE SECTION (5 Pastel Colors)
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 py-11 text-center reveal-section">
+                <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">Dress Code</p>
+                <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-2">ธีมชุดสีพาสเทล</h2>
+                <p class="text-xs sm:text-sm text-brown-600 font-light mb-7">Pastel Color Palette — ขอเชิญร่วมแต่งกายในโทนสีพาสเทลอ่อนละมุน</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 max-w-md mx-auto">
+                    <!-- 1. ชมพูพาสเทล -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #F4D5D9;"></div>
+                        <span class="text-[11px] text-brown-700 font-light">ชมพูพาสเทล</span>
+                    </div>
+                    <!-- 2. ฟ้าพาสเทล -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #D4E4F2;"></div>
+                        <span class="text-[11px] text-brown-700 font-light">ฟ้าพาสเทล</span>
+                    </div>
+                    <!-- 3. เขียวมิ้นต์ -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #D5E3D5;"></div>
+                        <span class="text-[11px] text-brown-700 font-light">เขียวมิ้นต์</span>
+                    </div>
+                    <!-- 4. เหลืองครีมพาสเทล -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #F6E8C8;"></div>
+                        <span class="text-[11px] text-brown-700 font-light">เหลืองครีมพาสเทล</span>
+                    </div>
+                    <!-- 5. ม่วงลาเวนเดอร์ -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-sm border border-brown-800/15 transition-transform hover:scale-110" style="background-color: #E3D9EE;"></div>
+                        <span class="text-[11px] text-brown-700 font-light">ม่วงลาเวนเดอร์</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="border-t border-cream-200 mx-8 sm:mx-14"></div>
+
+            <!-- ===============================================================
+                 RSVP FORM SECTION
+                 =============================================================== -->
+            <section class="px-6 sm:px-12 py-11 reveal-section">
+                <div class="text-center mb-7">
+                    <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1.5">R . S . V . P</p>
+                    <h2 class="text-xl sm:text-2xl text-brown-900 font-medium mb-2">ตอบรับการเข้าร่วมงาน</h2>
+                    <p class="text-xs sm:text-sm text-brown-600 font-light">กรุณาแจ้งยืนยันการเข้าร่วมงานเพื่อความสะดวกในการจัดเตรียมที่นั่งและอาหาร</p>
+                </div>
+
+                <!-- Form Box -->
+                <div id="rsvp-form-container" class="max-w-md mx-auto bg-cream-100 border border-cream-300 rounded-2xl p-6 sm:p-8">
+                    <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-5">
+                        
+                        <!-- Name -->
+                        <div>
+                            <label for="guest-name" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
+                                ชื่อ - นามสกุล <span class="text-red-700">*</span>
+                            </label>
+                            <input type="text"
+                                   id="guest-name"
+                                   name="name"
+                                   required
+                                   placeholder="เช่น คุณกานต์ ใจดี"
+                                   class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 placeholder-brown-600/40 text-sm focus:outline-none focus:border-brown-800 transition-colors">
+                        </div>
+
+                        <!-- Guest Count -->
+                        <div>
+                            <label for="guest-count" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
+                                จำนวนผู้เข้าร่วมงาน (รวมตัวท่านเอง) <span class="text-red-700">*</span>
+                            </label>
+                            <select id="guest-count"
+                                    name="guestCount"
+                                    class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-sm focus:outline-none focus:border-brown-800 transition-colors">
+                                <option value="1">1 ท่าน</option>
+                                <option value="2">2 ท่าน</option>
+                                <option value="3">3 ท่าน</option>
+                            </select>
+                        </div>
+
+                        <!-- Message -->
+                        <div>
+                            <label for="guest-note" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1.5">
+                                คำอวยพรถึงบ่าวสาว
+                            </label>
+                            <textarea id="guest-note"
+                                      name="message"
+                                      rows="3"
+                                      placeholder="เขียนคำอวยพรถึง Boom & Proud หรือแจ้งข้อจำกัดด้านอาหาร..."
+                                      class="w-full px-4 py-2.5 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 placeholder-brown-600/40 text-sm focus:outline-none focus:border-brown-800 transition-colors resize-none"></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit"
+                                id="rsvp-submit-btn"
+                                class="w-full bg-brown-800 hover:bg-brown-900 disabled:opacity-60 disabled:cursor-not-allowed text-cream-100 text-sm font-normal py-3.5 rounded-full shadow-md transition-all flex items-center justify-center gap-2">
+                            <span id="rsvp-submit-text">ส่งข้อมูลตอบรับ</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Thank You Card (Shown after submit) -->
+                <div id="rsvp-success-card" class="hidden max-w-md mx-auto bg-cream-100 border border-brown-800/20 rounded-2xl p-8 text-center">
+                    <div class="w-12 h-12 rounded-full bg-brown-800 text-cream-100 flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-medium text-brown-900 mb-2">ขอบคุณสำหรับการตอบรับครับ</h3>
+                    <p id="rsvp-summary-text" class="text-sm text-brown-700 font-light leading-relaxed mb-6">
+                        บันทึกข้อมูลเรียบร้อยแล้ว แล้วพบกันในวันงานนะครับ
+                    </p>
+                    <button type="button"
+                            onclick="resetRsvpForm()"
+                            class="text-xs text-brown-600 hover:text-brown-900 underline underline-offset-4">
+                        ส่งข้อมูลเพิ่มเติมอีกท่าน
+                    </button>
+                </div>
+            </section>
+
+            <!-- ===============================================================
+                 FOOTER SECTION
+                 =============================================================== -->
+            <footer class="bg-brown-900 text-cream-200 px-6 py-10 text-center">
+                <div class="w-14 h-14 rounded-full border border-cream-300/30 flex items-center justify-center mx-auto mb-4">
+                    <svg viewBox="0 0 120 130" class="w-8 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M40 18 V74" stroke="#FAF6F0" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M35 18 H54 C64.5 18 70 23.5 70 31.5 C70 39 64.5 44 55 45.5 C66.5 47 72.5 53.5 72.5 62.5 C72.5 73 62 80 46.5 80 C35 80 26 75.5 20 69" 
+                              stroke="#FAF6F0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M40 45.5 H55" stroke="#FAF6F0" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M58 45.5 V110" stroke="#FAF6F0" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M53 45.5 H74.5 C86.5 45.5 94 52.5 94 62.5 C94 72.5 86.5 79.5 74.5 79.5 H58" 
+                              stroke="#FAF6F0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M53 110 H63.5" stroke="#FAF6F0" stroke-width="3.2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <p class="font-serifEn text-2xl text-cream-100 tracking-wide mb-1">Boom &amp; Proud</p>
+                <p class="font-serifEn text-xs uppercase tracking-[0.25em] text-cream-400 mb-3">14 January 2027 • Oyard</p>
+                <p class="text-xs text-cream-300/70 font-light">ด้วยรักและขอบคุณที่ร่วมเป็นส่วนหนึ่งในวันสำคัญของเรา</p>
+            </footer>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-brown-900 text-cream-100 text-xs sm:text-sm px-5 py-3 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+        แจ้งเตือน
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC
+         ===================================================================== -->
+    <script>
+        // 1. ENVELOPE OPENING & REPLAY LOGIC
+        let isEnvelopeOpened = false;
+
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+
+            const envelopeBox = document.getElementById('envelope-box');
+            const overlay = document.getElementById('envelope-overlay');
+            const mainEcard = document.getElementById('main-ecard');
+
+            // Step 1: Open flap and slide inner card up
+            envelopeBox.classList.add('is-open');
+
+            // Step 2: Fade out overlay smoothly
+            setTimeout(function () {
+                overlay.classList.add('fade-out');
+                mainEcard.classList.remove('opacity-0');
+                triggerScrollReveal();
+
+                // Step 3: Hide overlay completely after fade transition
+                setTimeout(function () {
+                    overlay.style.display = 'none';
+                }, 850);
+            }, 1150);
+        }
+
+        function replayEnvelope() {
+            isEnvelopeOpened = false;
+            const envelopeBox = document.getElementById('envelope-box');
+            const overlay = document.getElementById('envelope-overlay');
+            const mainEcard = document.getElementById('main-ecard');
+
+            envelopeBox.classList.remove('is-open');
+            overlay.style.display = 'flex';
+            // Force reflow so opacity transition runs smoothly
+            void overlay.offsetWidth;
+            overlay.classList.remove('fade-out');
+            mainEcard.classList.add('opacity-0');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Support Enter / Space key on envelope
+        document.getElementById('envelope-box').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelope();
+            }
+        });
+
+        // 2. LIVE COUNTDOWN TIMER (14 Jan 2027, 11:30:00 UTC+7)
+        const weddingDate = new Date('2027-01-14T11:30:00+07:00').getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance <= 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-minutes').textContent = '00';
+                document.getElementById('cd-seconds').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // 3. SCROLL REVEAL ANIMATION
+        function triggerScrollReveal() {
+            const sections = document.querySelectorAll('.reveal-section');
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            sections.forEach(function (sec) {
+                observer.observe(sec);
+            });
+        }
+
+        // 4. DOWNLOAD CALENDAR (.ICS FOR 14 JAN 2027 11:30 - 14:00 UTC+7)
+        function downloadCalendarEvent() {
+            const icsLines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Boom & Proud Wedding//TH',
+                'BEGIN:VEVENT',
+                'DTSTART:20270114T043000Z',
+                'DTEND:20270114T070000Z',
+                'SUMMARY:ร่วมรับประทานอาหาร งานแต่งงาน Boom & Proud',
+                'LOCATION:ร้าน Oyard (https://maps.app.goo.gl/WrCAeY7AQM3K3QX96)',
+                'DESCRIPTION:ขอเรียนเชิญร่วมเป็นเกียรติและร่วมรับประทานอาหาร เนื่องในงานแต่งงานของ Boom & Proud (ธีมชุดสีพาสเทล)',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'Boom_Proud_Wedding_14Jan2027.ics');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('บันทึกไฟล์ปฏิทินเรียบร้อยแล้ว');
+        }
+
+        // 5. RSVP FORM SUBMISSION TO GOOGLE APPS SCRIPT
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDPpcpXi2Dvumnvo9u5P39PuPtsB0eWX_1W11xqxNFuu7miHLWkkq2xjwK1EnDpDBq_g/exec';
+
+        async function handleRsvpSubmit(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('guest-name').value.trim();
+            const guestCount = document.getElementById('guest-count').value;
+            const message = document.getElementById('guest-note').value.trim();
+
+            if (!name) return;
+
+            const submitBtn = document.getElementById('rsvp-submit-btn');
+            const submitText = document.getElementById('rsvp-submit-text');
+
+            submitBtn.disabled = true;
+            submitText.textContent = 'กำลังบันทึกข้อมูล...';
+
+            const payload = {
+                name: name,
+                guestCount: guestCount,
+                message: message
+            };
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                try {
+                    const existing = JSON.parse(localStorage.getItem('boom_proud_rsvp') || '[]');
+                    existing.push({
+                        name: name,
+                        guestCount: guestCount,
+                        message: message,
+                        submittedAt: new Date().toISOString()
+                    });
+                    localStorage.setItem('boom_proud_rsvp', JSON.stringify(existing));
+                } catch (storageErr) {
+                    // Ignore storage error in restricted environments
+                }
+
+                const summaryText = document.getElementById('rsvp-summary-text');
+                summaryText.innerHTML = 'ขอบคุณ <strong>' + escapeHtml(name) + '</strong> ที่ตอบรับเข้าร่วมงาน (' + escapeHtml(guestCount) + ' ท่าน)<br>แล้วพบกันวันที่ 14 มกราคม 2027 เวลา 11.30 น. ที่ร้าน Oyard นะครับ';
+
+                document.getElementById('rsvp-form-container').classList.add('hidden');
+                document.getElementById('rsvp-success-card').classList.remove('hidden');
+                showToast('ส่งข้อมูลตอบรับเรียบร้อยแล้ว');
+            } catch (error) {
+                console.error('RSVP Submission Error:', error);
+                showToast('เกิดข้อผิดพลาดในการส่งข้อมูล กรุณาลองใหม่อีกครั้ง');
+            } finally {
+                submitBtn.disabled = false;
+                submitText.textContent = 'ส่งข้อมูลตอบรับ';
+            }
+        }
+
+        function resetRsvpForm() {
+            document.getElementById('rsvp-form').reset();
+            document.getElementById('rsvp-success-card').classList.add('hidden');
+            document.getElementById('rsvp-form-container').classList.remove('hidden');
+        }
+
+        // Helper: Toast Notification & XSS Escape
+        function showToast(msg) {
+            const toast = document.getElementById('toast-message');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            setTimeout(function () {
+                toast.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

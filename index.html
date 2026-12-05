@@ -400,7 +400,7 @@
                 <div class="env-pocket-bottom"></div>
                 <div class="env-flap"></div>
                 <div class="wax-seal-btn wax-seal-pulse overflow-hidden">
-                    <img src="https://raw.githubusercontent.com/RuechakornP/images/refs/heads/main/LOGO.png" alt="Wax Seal Logo" class="w-12 h-12 object-contain">
+                    <img src="https://raw.githubusercontent.com/RuechakornP/images/refs/heads/main/LOGO2.png" alt="Wax Seal Logo" class="w-16 h-16 object-contain">
                 </div>
             </div>
         </div>
@@ -419,14 +419,14 @@
             
             <!-- TOP BAR -->
             <div class="flex items-center justify-between px-4 sm:px-8 pt-5 pb-2 relative z-20 gap-2">
-                <span class="font-serifEn text-sm tracking-[0.25em] uppercase text-brown-700 bg-cream-50/85 backdrop-blur-[2px] px-3 py-1 rounded-full">
+                <span class="font-serifEn text-xs tracking-[0.25em] uppercase text-brown-700 bg-cream-50/85 backdrop-blur-[2px] px-3 py-1 rounded-full">
                     14 . 01 . 2027
                 </span>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="triggerFloralShower()" class="inline-flex items-center gap-1 text-xs text-brown-700 hover:text-brown-900 bg-cream-100/95 px-3 py-1.5 rounded-full shadow-xs transition-colors">
-                        <span>โปรยดอกไม้</span>
-                    </button>
-                    <button type="button" onclick="replayEnvelope()" class="inline-flex items-center gap-1 text-xs text-brown-700 hover:text-brown-900 bg-cream-100/95 px-3.5 py-1.5 rounded-full shadow-xs transition-colors">
+			<button type="button" onclick="triggerFloralShower()" class="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 bg-cream-100/95 px-2.5 py-1.5 rounded-full shadow-xs transition-colors" style="font-size: 10px;">
+    		<span>โปรยดอกไม้</span>
+		</button>
+                    <button type="button" onclick="replayEnvelope()" class="inline-flex items-center gap-1 text-brown-700 hover:text-brown-900 bg-cream-100/95 px-3.5 py-1.5 rounded-full shadow-xs transition-colors" style="font-size: 10px;">
                         <span>เปิดซองอีกครั้ง</span>
                     </button>
                 </div>
@@ -549,7 +549,7 @@
                 <div class="text-center mb-6">
                     <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1">R . S . V . P</p>
                     <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-2">ตอบรับการเข้าร่วมงาน</h2>
-                    <p class="text-xs text-brown-600 font-light px-2">เนื่องจากจำนวนที่นั่งมีจำกัด <br> ทางผู้จัดงานจะแจ้งยืนยันสิทธิ์สำหรับผู้ติดตามให้ทราบอีกครั้งในภายหลัง</p>
+                    <p class="text-xs text-brown-600 font-light px-2">เนื่องจากสถานที่จัดงานมีจำนวนที่นั่งจำกัด <br> ทางเราขอแจ้งยืนยันสิทธิ์สำหรับผู้ติดตามให้ทราบอีกครั้งในภายหลัง <br> ขออภัยในความไม่สะดวก</p>
                 </div>
 
                 <div id="rsvp-form-container" class="max-w-sm mx-auto bg-cream-100/95 border border-cream-300 rounded-2xl p-5 sm:p-6 shadow-xs">
@@ -599,13 +599,16 @@
         let isEnvelopeOpened = false;
         let showerInterval = null;
 
-        function createFallingFloral() {
+function createFallingFloral() {
             const container = document.getElementById('petal-shower-container');
             if (!container) return;
+
             const wrapper = document.createElement('div');
             wrapper.className = 'falling-floral-item';
+
             const inner = document.createElement('div');
             inner.className = 'falling-floral-inner';
+
             const startLeft = Math.random() * 100;
             const fallDuration = 4.8 + Math.random() * 3.8;
             const swayDuration = 2.2 + Math.random() * 2.0;
@@ -615,16 +618,52 @@
 
             wrapper.style.left = startLeft + 'vw';
             wrapper.style.animationDuration = fallDuration + 's';
+
             inner.style.setProperty('--sway-amt', swayAmt);
             inner.style.setProperty('--rot-start', rotStart);
             inner.style.setProperty('--rot-end', rotEnd);
             inner.style.animationDuration = swayDuration + 's';
 
-            const size = 15 + Math.random() * 7;
-            inner.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="5.5" r="4" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/></svg>`;
+            // สุ่มประเภทของสิ่งที่โปรย: ดอกยิปโซ, กลีบดอกไม้พาสเทล, และใบไม้
+            const typeRoll = Math.random();
+            if (typeRoll < 0.45) {
+                // ดอกยิปโซขาวครีม (ทรงดอกไม้ 5 กลีบเล็กน่ารัก)
+                const size = 16 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="5.5" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="18" cy="10" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="15.8" cy="17" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="8.2" cy="17" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="6" cy="10" r="3.8" fill="#FFFDF9" stroke="#D4C3A3" stroke-width="0.7"/>
+                        <circle cx="12" cy="12" r="2" fill="#D4AF37" opacity="0.8"/>
+                    </svg>`;
+            } else if (typeRoll < 0.8) {
+                // กลีบดอกไม้พาสเทลอ่อน
+                const pastelColors = ['#F4D5D9', '#F6E8C8', '#E3D9EE', '#EDE4D3', '#FFFFFF'];
+                const color = pastelColors[Math.floor(Math.random() * pastelColors.length)];
+                const size = 12 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size}" viewBox="0 0 20 20" fill="none">
+                        <path d="M10 2 C15 6, 17 13, 10 18 C3 13, 5 6, 10 2 Z" fill="${color}" stroke="#D4C3A3" stroke-width="0.5" opacity="0.9"/>
+                    </svg>`;
+            } else {
+                // ใบไม้สีเขียวหม่น (Sage leaf)
+                const size = 14 + Math.random() * 6;
+                inner.innerHTML = `
+                    <svg width="${size}" height="${size + 4}" viewBox="0 0 20 24" fill="none">
+                        <path d="M10 2 C14 8, 14 16, 10 22 C6 16, 6 8, 10 2 Z" fill="#9BA88D" opacity="0.85"/>
+                    </svg>`;
+            }
+
             wrapper.appendChild(inner);
             container.appendChild(wrapper);
-            setTimeout(() => wrapper.remove(), (fallDuration + 0.3) * 1000);
+
+            setTimeout(function () {
+                if (wrapper.parentNode) {
+                    wrapper.parentNode.removeChild(wrapper);
+                }
+            }, (fallDuration + 0.3) * 1000);
         }
 
         function triggerFloralShower(durationMs = 6500) {

@@ -552,23 +552,39 @@
                 <div class="text-center mb-6">
                     <p class="font-serifEn text-xs uppercase tracking-[0.3em] text-brown-600 mb-1">R . S . V . P</p>
                     <h2 class="text-lg sm:text-2xl text-brown-900 font-medium mb-2">ตอบรับการเข้าร่วมงาน</h2>
-                    <p class="text-xs text-brown-600 font-light px-2">เนื่องจากสถานที่จัดงานมีจำนวนที่นั่งจำกัด <br> ทางเราขอแจ้งยืนยันสิทธิ์สำหรับผู้ติดตามให้ทราบอีกครั้งในภายหลัง <br> ขออภัยในความไม่สะดวก</p>
+                    <p class="text-xs text-brown-600 font-light px-2">เนื่องจากสถานที่จัดงานมีจำนวนที่นั่งจำกัด <br> ทางเราขอแจ้งยืนยันสิทธิ์ <br> สำหรับผู้ติดตามให้ทราบอีกครั้งในภายหลัง <br> ขออภัยในความไม่สะดวก</p>
                 </div>
 
                 <div id="rsvp-form-container" class="max-w-sm mx-auto bg-cream-100/95 border border-cream-300 rounded-2xl p-5 sm:p-6 shadow-xs">
                     <form id="rsvp-form" onsubmit="handleRsvpSubmit(event)" class="space-y-4">
                         <div>
-                            <label for="guest-name" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">ชื่อ - นามสกุล *</label>
+                            <label for="guest-name" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">ชื่อ - นามสกุล (หรือชื่อเรียกที่เราทราบ) <span class="text-red-700">*</span>
+</label>
                             <input type="text" id="guest-name" name="name" required placeholder="เช่น คุณกานต์ ใจดี" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
                         </div>
                         <div>
-                            <label for="guest-count" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">จำนวนผู้เข้าร่วมงาน *</label>
+                            <label for="guest-count" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">จำนวนผู้เข้าร่วมงาน <span class="text-red-700">*</span>
+ </label>
                             <select id="guest-count" name="guestCount" class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
                                 <option value="1">1 ท่าน</option>
                                 <option value="2">2 ท่าน</option>
                                 <option value="3">3 ท่าน</option>
                             </select>
                         </div>
+
+			<!-- เพิ่มส่วนเลือกฝ่าย (ฝั่งเจ้าบ่าว / เจ้าสาว) ตรงนี้ -->
+			<div>
+    			<label for="guest-side" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">
+        			ท่านเป็นแขกฝั่งไหน <span class="text-red-700">*</span>
+   			 </label>
+   			 <select id="guest-side"
+      			      name="guestSide"
+         			   class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800">
+       			 <option value="แขกเจ้าบ่าว">แขกฝั่งเจ้าบ่าว</option>
+       			 <option value="แขกเจ้าสาว">แขกฝั่งเจ้าสาว</option>
+  			  </select>
+			</div>
+
                         <div>
                             <label for="guest-note" class="block text-xs sm:text-sm text-brown-900 font-medium mb-1">คำอวยพรถึงบ่าวสาว</label>
                             <textarea id="guest-note" name="message" rows="2" placeholder="เขียนคำอวยพร..." class="w-full px-3.5 py-2 rounded-xl bg-cream-50 border border-cream-300 text-brown-900 text-xs sm:text-sm focus:outline-none focus:border-brown-800 resize-none"></textarea>
@@ -737,11 +753,16 @@ function createFallingFloral() {
             showToast('บันทึกไฟล์ปฏิทินเรียบร้อยแล้ว');
         }
 
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxDPpcpXi2Dvumnvo9u5P39PuPtsB0eWX_1W11xqxNFuu7miHLWkkq2xjwK1EnDpDBq_g/exec';
+	const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyVSm2OuQG5YYYZ-SAwfjZfgRtVCQzD_0dgkmPcTsBhCT_yB3F4LtxmVjBzjZfCzQA71A/exec';
+        
         async function handleRsvpSubmit(e) {
             e.preventDefault();
             const name = document.getElementById('guest-name').value.trim();
             const guestCount = document.getElementById('guest-count').value;
+            
+            // 1. ดึงค่าฝ่ายที่แขกเลือกจากช่อง <select> (ที่เพิ่มเข้ามาใหม่)
+            const guestSide = document.getElementById('guest-side').value; 
+            
             const message = document.getElementById('guest-note').value.trim();
             if (!name) return;
 
@@ -750,8 +771,16 @@ function createFallingFloral() {
             document.getElementById('rsvp-submit-text').textContent = 'กำลังบันทึกข้อมูล...';
 
             try {
-                await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ name, guestCount, message }) });
-                document.getElementById('rsvp-summary-text').innerHTML = `ขอบคุณ <strong>${name}</strong> (${guestCount} ท่าน) ที่ตอบรับเข้าร่วมงาน`;
+                // 2. แนบ guestSide เข้าไปใน payload เพื่อส่งไปบันทึก
+                await fetch(GOOGLE_SCRIPT_URL, { 
+                    method: 'POST', 
+                    mode: 'no-cors', 
+                    body: JSON.stringify({ name, guestCount, guestSide, message }) 
+                });
+
+                // 3. ปรับข้อความสรุปผลให้แสดงฝั่งที่เลือกด้วย
+                document.getElementById('rsvp-summary-text').innerHTML = `ขอบพระคุณ คุณ <strong>${name}</strong> (${guestSide} / ${guestCount} ท่าน) </p> ที่ตอบรับเข้าร่วมงาน`;
+                
                 document.getElementById('rsvp-form-container').classList.add('hidden');
                 document.getElementById('rsvp-success-card').classList.remove('hidden');
                 triggerFloralShower(4000);
@@ -762,6 +791,18 @@ function createFallingFloral() {
                 btn.disabled = false;
                 document.getElementById('rsvp-submit-text').textContent = 'ส่งข้อมูลตอบรับ';
             }
+        }
+
+        function resetRsvpForm() {
+            document.getElementById('rsvp-form').reset();
+            document.getElementById('rsvp-success-card').classList.add('hidden');
+            document.getElementById('rsvp-form-container').classList.remove('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast-message');
+            t.textContent = msg; t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 3000);
         }
 
         function resetRsvpForm() {
